@@ -86,7 +86,7 @@ export function makeConfig(options: MakeConfigOptions) {
     dts({
       entryRoot: "src",
       tsconfigPath: tsconfigLib,
-      outDir: outDir,
+      outDirs: outDir,
       // Keep @seij/* imports as package specifiers in generated .d.ts
       aliasesExclude: [/^@seij\//],
     }),
@@ -110,15 +110,15 @@ export function makeConfig(options: MakeConfigOptions) {
       assetsInlineLimit: 1024, // toujours émettre un fichier
       outDir: outDir,
       sourcemap: true,
-      rollupOptions: {
+      rolldownOptions: {
         // External packages that should not be bundled into your library.
         external: externalFrom(projectRoot),
         output: {
-          // Tells rollup to create one .js file for each found module
+          // Tells Rolldown to create one .js file for each found module
           preserveModules: true,
           // In dist/ preserves hierarchy, so we can keep src/ hierarchy as-is
           preserveModulesRoot: path.join(projectRoot, "src"),
-          // Keep readable file names (otherwise Rollup will add hash everywhere)
+          // Keep readable file names (otherwise Rolldown will add hash everywhere)
           entryFileNames: "[name].js",
           // Name of final assets filename for CDN builds
           assetFileNames: "assets/[name]-[hash][extname]",

@@ -1,11 +1,19 @@
 import { makeStyles, mergeClasses, Table, TableBody, TableCell, TableRow, tokens } from "@fluentui/react-components";
 import type { Row } from "@tanstack/react-table";
-import { createColumnHelper, flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
+import {
+  columnVisibilityFeature,
+  createColumnHelper,
+  flexRender,
+  tableFeatures,
+  useTable,
+} from "@tanstack/react-table";
 import { Loader } from "@seij/common-ui";
 import { useMemo } from "react";
 import type { DsViewSummaryProps } from "./DsViewSummaryProps";
 import { useDsViewController } from "./useDsViewController";
 import "./ds-table-meta";
+
+const features = tableFeatures({ columnVisibilityFeature });
 
 const useStyles = makeStyles({
   root: {
@@ -51,7 +59,7 @@ export function DsViewSummary<T extends { id: string }, TRefs = unknown>({
   const columns = useMemo(
     () =>
       contentSlots.map((summaryItem) =>
-        createColumnHelper<T>().display({
+        createColumnHelper<typeof features, T>().display({
           id: summaryItem.id,
           cell: ({ row }) => summaryItem.cell({ item: row.original, refs: controller.result.refs }),
           meta: { className: summaryItem.className, navigable: summaryItem.navigable },
@@ -60,10 +68,10 @@ export function DsViewSummary<T extends { id: string }, TRefs = unknown>({
     [contentSlots, controller.result.refs],
   );
 
-  const table = useReactTable({
+  const table = useTable({
+    features,
     data: controller.items,
     columns,
-    getCoreRowModel: getCoreRowModel(),
     getRowId: (item) => item.id,
   });
 
@@ -130,7 +138,7 @@ function VirtualTableRow<T extends { id: string }>({
   measureElement,
   index,
 }: {
-  row: Row<T>;
+  row: Row<typeof features, T>;
   onClick?: (itemId: string) => void;
   measureElement: (el: Element | null) => void;
   index: number;

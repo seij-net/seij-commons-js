@@ -1,6 +1,13 @@
 import { makeStyles, mergeClasses, Text, tokens } from "@fluentui/react-components";
 import type { Row } from "@tanstack/react-table";
-import { createColumnHelper, flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
+import {
+  columnOrderingFeature,
+  columnVisibilityFeature,
+  createColumnHelper,
+  flexRender,
+  tableFeatures,
+  useTable,
+} from "@tanstack/react-table";
 import { Loader } from "@seij/common-ui";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import type { DsItem } from "./DsItem";
@@ -9,6 +16,8 @@ import type { DsViewColumn, DsViewTableProps } from "./DsViewTableProps";
 import { DsColumnPicker } from "./DsColumnPicker";
 import { useDsViewController } from "./useDsViewController";
 import "./ds-table-meta";
+
+const features = tableFeatures({ columnOrderingFeature, columnVisibilityFeature });
 
 const DEFAULT_COLUMN_MIN_WIDTH = 120;
 const DEFAULT_COLUMN_MAX_WIDTH = 320;
@@ -144,7 +153,7 @@ export function DsViewTable<T extends DsItem, TRefs = unknown>({
   const tableColumns = useMemo(
     () =>
       columns.map((column) =>
-        createColumnHelper<T>().display({
+        createColumnHelper<typeof features, T>().display({
           id: column.id,
           header: () => column.label,
           cell: ({ row }) => column.cell({ item: row.original, refs: controller.result.refs }),
@@ -159,14 +168,14 @@ export function DsViewTable<T extends DsItem, TRefs = unknown>({
     [allColumnIds, visibleColumnIds],
   );
 
-  const table = useReactTable({
+  const table = useTable({
+    features,
     data: controller.items,
     columns: tableColumns,
     state: {
       columnOrder: visibleColumnIds,
       columnVisibility,
     },
-    getCoreRowModel: getCoreRowModel(),
     getRowId: (item) => item.id,
   });
 
@@ -336,7 +345,7 @@ function DsViewTableVirtualRow<T extends DsItem>({
   rowIndex,
   widthByColumnId,
 }: {
-  row: Row<T>;
+  row: Row<typeof features, T>;
   firstVisibleColumnId: string | undefined;
   onClick?: (itemId: string) => void;
   measureElement: (el: Element | null) => void;
