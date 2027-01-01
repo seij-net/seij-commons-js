@@ -750,3 +750,44 @@ export function errorSource(error: Error) {
     fetchNextPage: () => {},
   });
 }
+
+// ---------------------------------------------------------------------------
+// Toolbar config shared by the stories
+// ---------------------------------------------------------------------------
+
+function useCategoryOptions({ search, selectedValues }: { search: string; limit: number; selectedValues: string[] }) {
+  const filtered = CATEGORIES.filter((c) => c.label.toLowerCase().includes(search.toLowerCase()));
+  return {
+    options: filtered,
+    selectedLabels: CATEGORIES.filter((c) => selectedValues.includes(c.value)),
+    isPending: false,
+  };
+}
+
+export const sortableConfig = [
+  { id: "title", label: "Titre" },
+  { id: "status", label: "Statut" },
+  { id: "createdAt", label: "Date de création" },
+  { id: "effort", label: "Effort" },
+];
+
+export const filterableConfig = [
+  { id: "title", label: "Titre", type: "text" as const },
+  {
+    id: "status",
+    label: "Statut",
+    type: "select" as const,
+    conditions: ["anyOf", "noneOf"] as const,
+    options: STATUS_OPTIONS,
+  },
+  { id: "finished", label: "Terminé", type: "boolean" as const },
+  { id: "createdAt", label: "Date de création", type: "localdate" as const },
+  { id: "effort", label: "Effort (j)", type: "decimal" as const, optional: true },
+  {
+    id: "categoryId",
+    label: "Catégorie",
+    type: "ref" as const,
+    conditions: ["anyOf", "noneOf", "empty", "notEmpty"] as const,
+    useOptions: useCategoryOptions,
+  },
+];

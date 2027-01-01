@@ -5,8 +5,9 @@ import { DsViewSummary } from "./DsViewSummary";
 import {
   Task,
   STATUS_OPTIONS,
-  CATEGORIES,
   useFetchTasks,
+  sortableConfig,
+  filterableConfig,
   emptySource,
   loadingSource,
   errorSource,
@@ -27,15 +28,6 @@ function WithQueryClient({ children }: { children: React.ReactNode }) {
 // ---------------------------------------------------------------------------
 // UI
 // ---------------------------------------------------------------------------
-
-function useCategoryOptions({ search, selectedValues }: { search: string; limit: number; selectedValues: string[] }) {
-  const filtered = CATEGORIES.filter((c) => c.label.toLowerCase().includes(search.toLowerCase()));
-  return {
-    options: filtered,
-    selectedLabels: CATEGORIES.filter((c) => selectedValues.includes(c.value)),
-    isPending: false,
-  };
-}
 
 const useSlotStyles = makeStyles({
   meta: { color: tokens.colorNeutralForeground3 },
@@ -65,34 +57,6 @@ function TaskMetaCell({ item }: { item: Task }) {
 // ---------------------------------------------------------------------------
 // Shared config
 // ---------------------------------------------------------------------------
-
-const sortableConfig = [
-  { id: "title", label: "Titre" },
-  { id: "status", label: "Statut" },
-  { id: "createdAt", label: "Date de création" },
-  { id: "effort", label: "Effort" },
-];
-
-const filterableConfig = [
-  { id: "title", label: "Titre", type: "text" as const },
-  {
-    id: "status",
-    label: "Statut",
-    type: "select" as const,
-    conditions: ["anyOf", "noneOf"] as const,
-    options: STATUS_OPTIONS,
-  },
-  { id: "finished", label: "Terminé", type: "boolean" as const },
-  { id: "createdAt", label: "Date de création", type: "localdate" as const },
-  { id: "effort", label: "Effort (j)", type: "decimal" as const, optional: true },
-  {
-    id: "categoryId",
-    label: "Catégorie",
-    type: "ref" as const,
-    conditions: ["anyOf", "noneOf", "empty", "notEmpty"] as const,
-    useOptions: useCategoryOptions,
-  },
-];
 
 const contentSlots = [{ id: "summary", cell: ({ item }: { item: Task }) => <TaskSummaryCell item={item} /> }];
 
