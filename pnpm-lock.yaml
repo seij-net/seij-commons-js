@@ -16,7 +16,7 @@ overrides:
   date-fns: ^4.1.0
   hast-util-sanitize: ^5.0.2
   i18next-icu: ^2.3.0
-  i18next: ^26.3.4
+  i18next: ^27.2.17
   i18next-browser-languagedetector: ^8.2.0
   '@lexical/code-core': ^0.44.0
   '@lexical/code-shiki': ^0.44.0
@@ -42,7 +42,7 @@ overrides:
   rehype-sanitize: ^6.0.0
   remark-gfm: ^4.0.1
   remark-math: ^6.0.0
-  rifm: ^0.12.1
+  rifm: ^1.1.0
 
 importers:
 
@@ -202,8 +202,8 @@ importers:
         specifier: ^4.1.0
         version: 4.1.0
       i18next:
-        specifier: ^26.3.4
-        version: 26.7.2(typescript@6.0.3)
+        specifier: ^27.2.17
+        version: 27.2.17(typescript@6.0.3)
       i18next-browser-languagedetector:
         specifier: ^8.2.0
         version: 8.2.0
@@ -220,8 +220,8 @@ importers:
         specifier: ^19.2.4
         version: 19.2.4(react@19.2.4)
       rifm:
-        specifier: ^0.12.1
-        version: 0.12.1(react@19.2.4)
+        specifier: ^1.1.0
+        version: 1.1.0(react@19.2.4)
     devDependencies:
       '@types/lodash-es':
         specifier: ^4.17.12
@@ -3230,8 +3230,9 @@ packages:
     peerDependencies:
       intl-messageformat: ^10.3.3
 
-  i18next@26.7.2:
-    resolution: {integrity: sha512-RsOY3BeaCDdkk52NeJSFAXELQ2rQXBO/tOub6L8ue2ICPfR/FRDWDOfEDg4xMPd1SqO5goVYQ6i72qWEUB/PPw==}
+  i18next@27.2.17:
+    resolution: {integrity: sha512-VZAEDI25uGsPVmOAeYk8a29XSGmTrJEP83ajqUNXWO301xSAV7/tWMcobE3nkPnI74dZtyo+f7qBLxHCQJYF1w==}
+    engines: {node: '>=22'}
     peerDependencies:
       typescript: ^5 || ^6 || ^7
     peerDependenciesMeta:
@@ -4108,8 +4109,8 @@ packages:
     engines: {node: '>= 0.4'}
     hasBin: true
 
-  rifm@0.12.1:
-    resolution: {integrity: sha512-OGA1Bitg/dSJtI/c4dh90svzaUPt228kzFsUkJbtA2c964IqEAwWXeL9ZJi86xWv3j5SMqRvGULl7bA6cK0Bvg==}
+  rifm@1.1.0:
+    resolution: {integrity: sha512-Xr3eGdAy18mzM0SlOWVXXlR74kw3CAcv5nDtpY1f5H8t+6sX7guIVy+KjKSa7dj99eWAu4P4oufvBNHZ4iALxQ==}
     peerDependencies:
       react: ^19.2.4
 
@@ -8300,7 +8301,7 @@ snapshots:
     dependencies:
       intl-messageformat: 10.7.18
 
-  i18next@26.7.2(typescript@6.0.3):
+  i18next@27.2.17(typescript@6.0.3):
     optionalDependencies:
       typescript: 6.0.3
 
@@ -9503,7 +9504,7 @@ snapshots:
       path-parse: 1.0.7
       supports-preserve-symlinks-flag: 1.0.0
 
-  rifm@0.12.1(react@19.2.4):
+  rifm@1.1.0(react@19.2.4):
     dependencies:
       react: 19.2.4
 

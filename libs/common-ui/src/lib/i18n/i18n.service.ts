@@ -33,11 +33,11 @@ export class I18nService implements I18n {
   };
 
   rich = (id: string, values?: Record<string, unknown | ((chunks: string) => React.ReactNode)>): React.ReactNode => {
-    return i18NextInstance.t(id, values);
+    return i18NextInstance.t(id, values ?? {});
   };
 
   t = (id: string, values?: Record<string, unknown>): string => {
-    return i18NextInstance.t(id, values);
+    return i18NextInstance.t(id, values ?? {});
   };
 
   formats = () => {
