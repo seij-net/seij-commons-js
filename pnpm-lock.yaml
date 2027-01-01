@@ -16,7 +16,7 @@ overrides:
   date-fns: ^4.1.0
   hast-util-sanitize: ^5.0.2
   i18next-icu: ^2.3.0
-  i18next: ^25.3.4
+  i18next: ^26.3.4
   i18next-browser-languagedetector: ^8.2.0
   '@lexical/code-core': ^0.44.0
   '@lexical/code-shiki': ^0.44.0
@@ -202,8 +202,8 @@ importers:
         specifier: ^4.1.0
         version: 4.1.0
       i18next:
-        specifier: ^25.3.4
-        version: 25.7.3(typescript@5.9.3)
+        specifier: ^26.3.4
+        version: 26.7.2(typescript@5.9.3)
       i18next-browser-languagedetector:
         specifier: ^8.2.0
         version: 8.2.0
@@ -3324,10 +3324,10 @@ packages:
     peerDependencies:
       intl-messageformat: ^10.3.3
 
-  i18next@25.7.3:
-    resolution: {integrity: sha512-2XaT+HpYGuc2uTExq9TVRhLsso+Dxym6PWaKpn36wfBmTI779OQ7iP/XaZHzrnGyzU4SHpFrTYLKfVyBfAhVNA==}
+  i18next@26.7.2:
+    resolution: {integrity: sha512-RsOY3BeaCDdkk52NeJSFAXELQ2rQXBO/tOub6L8ue2ICPfR/FRDWDOfEDg4xMPd1SqO5goVYQ6i72qWEUB/PPw==}
     peerDependencies:
-      typescript: ^5
+      typescript: ^5 || ^6 || ^7
     peerDependenciesMeta:
       typescript:
         optional: true
@@ -8670,9 +8670,7 @@ snapshots:
     dependencies:
       intl-messageformat: 10.7.18
 
-  i18next@25.7.3(typescript@5.9.3):
-    dependencies:
-      '@babel/runtime': 7.28.4
+  i18next@26.7.2(typescript@5.9.3):
     optionalDependencies:
       typescript: 5.9.3
 

@@ -83,7 +83,7 @@
       "date-fns": "^4.1.0",
       "hast-util-sanitize": "^5.0.2",
       "i18next-icu": "^2.3.0",
-      "i18next": "^25.3.4",
+      "i18next": "^26.3.4",
       "i18next-browser-languagedetector": "^8.2.0",
       "@lexical/code-core": "^0.44.0",
       "@lexical/code-shiki": "^0.44.0",
