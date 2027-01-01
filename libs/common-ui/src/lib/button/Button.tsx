@@ -20,7 +20,7 @@ export function Button({
    */
   onClick: () => void;
 } & PropsWithChildren) {
-  let mantineVariant: ButtonProps["appearance"] | undefined = undefined;
+  let mantineVariant: ButtonProps["appearance"];
   if (variant === "secondary") mantineVariant = "secondary";
   else if (variant === "primary") mantineVariant = "primary";
   else mantineVariant = "primary";
