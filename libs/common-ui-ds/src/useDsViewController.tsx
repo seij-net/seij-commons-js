@@ -13,6 +13,8 @@ const DEFAULT_PAGE_SIZE = 50;
 
 export type DsViewController<T extends DsItem, TRefs = unknown> = {
   activeFilterName: string | null;
+  /** To call when the view changes a part of the snapshot by itself, such as the columns. */
+  clearActiveFilterName: () => void;
   handleQueryChange: (value: DsQuery) => void;
   items: T[];
   paddingBottom: number;
@@ -55,7 +57,12 @@ export function useDsViewController<T extends DsItem, TRefs = unknown>({
   const parentRef = useRef<HTMLDivElement>(null);
 
   const [snapshotKey, setSnapshotKey] = useState(0);
-  const [activeFilterName, setActiveFilterName] = useState<string | null>(null);
+  const [activeFilterName, setActiveFilterName] = useState<string | null>(() => {
+    const name = queryStorage?.loadQuery()?.activeName;
+    if (!name) return null;
+    const views = [...(predefinedFilters ?? []), ...(queryStorage?.listSavedQueries() ?? [])];
+    return views.some((view) => view.name === name) ? name : null;
+  });
   const [query, setQuery] = useState<DsQuery>(() => {
     const snapshot = queryStorage?.loadQuery() ?? queryDefaults;
     return toQuery(snapshot, pageSize);
@@ -90,11 +97,13 @@ export function useDsViewController<T extends DsItem, TRefs = unknown>({
       setQuery(toQuery(snapshot, pageSize));
       setActiveFilterName(name ?? null);
       onApplySnapshot?.(snapshot);
-      queryStorage?.saveQuery(snapshot);
+      queryStorage?.saveQuery({ ...snapshot, activeName: name });
       setSnapshotKey((k) => k + 1);
     },
     [onApplySnapshot, pageSize, queryStorage],
   );
+
+  const clearActiveFilterName = useCallback(() => setActiveFilterName(null), []);
 
   const count = result.hasNextPage ? items.length + 1 : items.length;
 
@@ -120,6 +129,7 @@ export function useDsViewController<T extends DsItem, TRefs = unknown>({
 
   return {
     activeFilterName,
+    clearActiveFilterName,
     handleQueryChange,
     items,
     paddingBottom,

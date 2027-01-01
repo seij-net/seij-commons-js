@@ -80,6 +80,11 @@ export type DsQuerySnapshot = {
   sorting: DsQuerySorting[];
   filters: DsQueryFilters;
   visibleColumnIds?: string[];
+  /**
+   * Name of the saved or predefined view this state comes from, so that the toolbar still
+   * shows it after a reload. Absent as soon as the user changes something.
+   */
+  activeName?: string;
 };
 
 /**

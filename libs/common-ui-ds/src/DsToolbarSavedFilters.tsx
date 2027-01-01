@@ -3,6 +3,7 @@ import { useState } from "react";
 import {
   Button,
   Input,
+  MenuButton,
   makeStyles,
   Popover,
   PopoverSurface,
@@ -13,8 +14,9 @@ import {
 import { ArrowResetRegular, BookmarkFilled, BookmarkRegular, DeleteRegular, SaveRegular } from "@fluentui/react-icons";
 
 const useStyles = makeStyles({
+  /** Pushes the rest of the toolbar to the right. */
   button: {
-    position: "relative",
+    marginRight: "auto",
   },
   surface: {
     display: "flex",
@@ -107,20 +109,20 @@ export function DsToolbarSavedFilters({
       }}
     >
       <PopoverTrigger>
-        <Button
+        <MenuButton
           appearance="subtle"
           icon={activeFilterName ? <BookmarkFilled /> : <BookmarkRegular />}
           className={styles.button}
-          title="Filtres enregistrés"
+          title="Vues"
         >
-          {activeFilterName ?? null}
-        </Button>
+          {activeFilterName ?? "Vues"}
+        </MenuButton>
       </PopoverTrigger>
       <PopoverSurface className={styles.surface}>
         {predefined.length > 0 && (
           <>
             <Text size={200} className={styles.sectionTitle}>
-              Filtres prédéterminés
+              Vues prédéfinies
             </Text>
             {predefined.map(({ code, name, query }) => (
               <div key={code} className={styles.savedRow}>
@@ -135,12 +137,12 @@ export function DsToolbarSavedFilters({
         {queryStorage &&
           (savedFilters.length === 0 ? (
             <Text italic size={200} className={styles.sectionTitle}>
-              Aucun filtre enregistré
+              Aucune vue enregistrée
             </Text>
           ) : (
             <>
               <Text size={200} className={styles.sectionTitle}>
-                Filtres enregistrés
+                Mes vues
               </Text>
               {savedFilters.map(({ name, query }) => (
                 <div key={name} className={styles.savedRow}>
@@ -169,7 +171,7 @@ export function DsToolbarSavedFilters({
                 className={styles.buttonLeft}
                 onClick={() => setSavingName("")}
               >
-                Enregistrer les filtres actuels
+                Enregistrer la vue actuelle
               </Button>
             ) : (
               <div className={styles.saveRow}>
@@ -199,7 +201,7 @@ export function DsToolbarSavedFilters({
             )}
             {savingName !== null && isNameTaken(savingName.trim()) && (
               <Text italic size={200}>
-                Ce nom est déjà celui d'un filtre prédéterminé.
+                Ce nom est déjà celui d'une vue prédéfinie.
               </Text>
             )}
           </>

@@ -97,14 +97,6 @@ export function DsToolbar({
   return (
     <div className={styles.root}>
       <div className={styles.mainRow}>
-        <SearchBox value={search} onChange={(_, data) => handleChangeSearch(data.value)} />
-        {sortable && sortable.length > 0 && (
-          <DsToolbarSortable sortable={sortable} sorting={defaultQuery.sorting} onChange={handleSortingChange} />
-        )}
-        {filterable && filterable.length > 0 && (
-          <DsToolbarFilterable filterable={filterable} filters={defaultQuery.filters} onChange={handleFiltersChange} />
-        )}
-        {viewControls}
         {showSavedFilters && onApplySnapshot && (
           <DsToolbarSavedFilters
             queryStorage={queryStorage}
@@ -115,6 +107,14 @@ export function DsToolbar({
             activeFilterName={activeFilterName ?? null}
           />
         )}
+        <SearchBox value={search} onChange={(_, data) => handleChangeSearch(data.value)} />
+        {sortable && sortable.length > 0 && (
+          <DsToolbarSortable sortable={sortable} sorting={defaultQuery.sorting} onChange={handleSortingChange} />
+        )}
+        {filterable && filterable.length > 0 && (
+          <DsToolbarFilterable filterable={filterable} filters={defaultQuery.filters} onChange={handleFiltersChange} />
+        )}
+        {viewControls}
       </div>
       <DsToolbarChips
         sorting={defaultQuery.sorting}

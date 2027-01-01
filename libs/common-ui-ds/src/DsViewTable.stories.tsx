@@ -78,6 +78,19 @@ export const WithFilters: Story = {
       sortable={sortableConfig}
       filterable={filterableConfig}
       queryStorage={createLocalStorageQueryStorage("story-table-with-filters")}
+      predefinedFilters={[
+        {
+          code: "in-progress",
+          name: "Tâches en cours",
+          query: {
+            sorting: [{ id: "createdAt", desc: true }],
+            filters: {
+              operator: "and",
+              items: [{ id: "status", type: "select", field: "status", condition: "anyOf", values: ["inProgress"] }],
+            },
+          },
+        },
+      ]}
       columns={columns}
     />
   ),
