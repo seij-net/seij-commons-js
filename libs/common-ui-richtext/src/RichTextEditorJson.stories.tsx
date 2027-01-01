@@ -5,8 +5,6 @@ import { RichTextEditorJson, RichTextEditorRef } from "@seij/common-ui-richtext"
 import { SeijUIProvider } from "@seij/common-ui";
 import type { SerializedEditorState, SerializedParagraphNode, SerializedTextNode } from "lexical";
 
-type RichTextStoryNode = SerializedParagraphNode | SerializedTextNode;
-
 const useIntegrationStyles = makeStyles({
   page: {
     backgroundColor: tokens.colorNeutralBackground1,
@@ -163,7 +161,7 @@ function createStateSimpleText() {
     textStyle: "",
   };
 
-  const INITIAL_JSON_VALUE: SerializedEditorState<RichTextStoryNode> = {
+  const INITIAL_JSON_VALUE: SerializedEditorState = {
     root: {
       children: [INITIAL_PARAGRAPH_NODE],
       direction: "ltr",
