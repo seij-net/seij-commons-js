@@ -42,7 +42,7 @@ export class Connection {
   }
 
   async get<T>(url: string): Promise<T> {
-    let resp: Response | null = null;
+    let resp: Response;
     try {
       resp = await fetch(normalizeUrl(this.apiBase, url), {
         method: "GET",
@@ -53,7 +53,7 @@ export class Connection {
     }
 
     if (!resp.ok) {
-      let json: any = null;
+      let json: any;
       try {
         json = await resp.json();
       } catch (notJsonError) {
@@ -74,7 +74,7 @@ export class Connection {
   }
 
   async post<T>(url: string, data: Record<string, any>): Promise<T> {
-    let resp: Response | null = null;
+    let resp: Response;
     try {
       resp = await fetch(normalizeUrl(this.apiBase, url), {
         method: "POST",
@@ -86,7 +86,7 @@ export class Connection {
     }
 
     if (!resp.ok) {
-      let json: any = null;
+      let json: any;
       try {
         json = await resp.json();
       } catch (notJsonError) {
@@ -110,7 +110,7 @@ export class Connection {
     const headers = this.createHeaders();
     headers["Content-Type"] = "application/octet-stream";
 
-    let resp: Response | null = null;
+    let resp: Response;
     try {
       resp = await fetch(normalizeUrl(this.apiBase, url), {
         method: "POST",
@@ -122,7 +122,7 @@ export class Connection {
     }
 
     if (!resp.ok) {
-      let json: any = null;
+      let json: any;
       try {
         json = await resp.json();
       } catch (notJsonError) {
@@ -143,7 +143,7 @@ export class Connection {
   }
 
   async delete<T>(url: string): Promise<T> {
-    let resp: Response | null = null;
+    let resp: Response;
     try {
       resp = await fetch(normalizeUrl(this.apiBase, url), {
         method: "DELETE",
@@ -154,7 +154,7 @@ export class Connection {
     }
 
     if (!resp.ok) {
-      let json: any = null;
+      let json: any;
       try {
         json = await resp.json();
       } catch (notJsonError) {
