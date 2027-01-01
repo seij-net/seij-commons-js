@@ -208,6 +208,7 @@ export function DsViewTable<T extends DsItem, TRefs = unknown>({
 
   const applyVisibleColumnIds = (next: string[]) => {
     setVisibleColumnIds(next);
+    controller.clearActiveFilterName();
     queryStorage?.saveQuery({
       search: controller.query.search,
       sorting: controller.query.sorting,
