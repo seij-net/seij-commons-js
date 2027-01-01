@@ -106,6 +106,7 @@ export function DsViewTable<T extends DsItem, TRefs = unknown>({
   queryStorage,
   queryDefaults,
   predefinedFilters,
+  toolbarSlots,
 }: DsViewTableProps<T, TRefs>) {
   const styles = useStyles();
   const allColumnIds = useMemo(() => columns.map((column) => column.id), [columns]);
@@ -146,6 +147,7 @@ export function DsViewTable<T extends DsItem, TRefs = unknown>({
     queryStorage,
     queryDefaults,
     predefinedFilters,
+    toolbarSlots,
     completeSnapshot,
     onApplySnapshot: (snapshot) => setVisibleColumnIds(normalizeVisibleColumnIds(snapshot.visibleColumnIds)),
   });

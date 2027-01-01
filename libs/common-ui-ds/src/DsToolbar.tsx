@@ -7,7 +7,8 @@ import type {
   DsQuerySorting,
   DsQueryStorage,
 } from "./DsQuery.ts";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import type { DsToolbarSlot, DsToolbarSlots } from "./DsToolbarSlots";
 import { makeStyles, SearchBox, tokens } from "@fluentui/react-components";
 import { DsToolbarSortable } from "./DsToolbarSortable";
 import { DsToolbarFilterable } from "./DsToolbarFilterable";
@@ -23,9 +24,18 @@ const useStyles = makeStyles({
   },
   mainRow: {
     display: "flex",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "end",
     gap: tokens.spacingHorizontalS,
+  },
+  /** Pushes the rest of the toolbar to the right. */
+  left: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: tokens.spacingHorizontalS,
+    marginRight: "auto",
   },
 });
 
@@ -41,6 +51,8 @@ export function DsToolbar({
   activeFilterName,
   viewControls,
   completeSnapshot,
+  slots,
+  snapshotKey,
 }: {
   defaultQuery: DsQuery;
   onChange: (value: DsQuery) => void;
@@ -53,12 +65,13 @@ export function DsToolbar({
   activeFilterName?: string | null;
   viewControls?: ReactNode;
   completeSnapshot?: (snapshot: DsQuerySnapshot) => DsQuerySnapshot;
+  slots?: DsToolbarSlots;
+  /** Changes each time a view is applied. */
+  snapshotKey?: number;
 }) {
   const styles = useStyles();
-  const [search, setSearch] = useState(defaultQuery.search);
 
   const handleChangeSearch = (value: string) => {
-    setSearch(value);
     onChange({ ...defaultQuery, search: value });
   };
 
@@ -94,20 +107,30 @@ export function DsToolbar({
     filters: defaultQuery.filters,
   };
 
+  const renderSlot = (slot: DsToolbarSlot) =>
+    typeof slot === "function" ? slot({ query: defaultQuery, onQueryChange: onChange }) : slot;
+
   return (
     <div className={styles.root}>
       <div className={styles.mainRow}>
-        {showSavedFilters && onApplySnapshot && (
-          <DsToolbarSavedFilters
-            queryStorage={queryStorage}
-            queryDefaults={queryDefaults}
-            predefinedFilters={predefinedFilters}
-            currentSnapshot={currentSnapshot}
-            onApply={onApplySnapshot}
-            activeFilterName={activeFilterName ?? null}
-          />
-        )}
-        <SearchBox value={search} onChange={(_, data) => handleChangeSearch(data.value)} />
+        <div className={styles.left}>
+          {renderSlot(slots?.start)}
+          {showSavedFilters && onApplySnapshot && (
+            <DsToolbarSavedFilters
+              key={snapshotKey}
+              queryStorage={queryStorage}
+              queryDefaults={queryDefaults}
+              predefinedFilters={predefinedFilters}
+              currentSnapshot={currentSnapshot}
+              onApply={onApplySnapshot}
+              activeFilterName={activeFilterName ?? null}
+            />
+          )}
+          {renderSlot(slots?.afterViews)}
+        </div>
+        {renderSlot(slots?.beforeSearch)}
+        <SearchBox value={defaultQuery.search ?? ""} onChange={(_, data) => handleChangeSearch(data.value)} />
+        {renderSlot(slots?.afterSearch)}
         {sortable && sortable.length > 0 && (
           <DsToolbarSortable sortable={sortable} sorting={defaultQuery.sorting} onChange={handleSortingChange} />
         )}
@@ -115,6 +138,7 @@ export function DsToolbar({
           <DsToolbarFilterable filterable={filterable} filters={defaultQuery.filters} onChange={handleFiltersChange} />
         )}
         {viewControls}
+        {renderSlot(slots?.end)}
       </div>
       <DsToolbarChips
         sorting={defaultQuery.sorting}

@@ -1,5 +1,6 @@
 import type { DsItem } from "./DsItem";
 import type { DsDataFetcher } from "./DsDataFetcher";
+import type { DsToolbarSlots } from "./DsToolbarSlots";
 import type { DsFilterableField, DsPredefinedFilter, DsQuerySnapshot, DsQueryStorage } from "./DsQuery";
 
 /**
@@ -51,4 +52,8 @@ export interface DsViewProps<TItem extends DsItem, TRefs = unknown> {
    * ones the user saved. The user can apply them but neither edit nor delete them.
    */
   predefinedFilters?: DsPredefinedFilter[];
+  /**
+   * Widgets added by the application at fixed places of the toolbar.
+   */
+  toolbarSlots?: DsToolbarSlots;
 }
