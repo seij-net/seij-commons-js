@@ -12,6 +12,7 @@ import {
   tokens,
 } from "@fluentui/react-components";
 import { ArrowDownRegular, ArrowUpRegular, ColumnTripleRegular } from "@fluentui/react-icons";
+import { matchesSearch } from "./matches-search";
 
 const useStyles = makeStyles({
   content: {
@@ -81,9 +82,8 @@ export function DsColumnPicker({
    * displayed ones would make the up/down buttons move a column relative to a list the
    * user cannot see.
    */
-  const term = search.trim().toLowerCase();
   const available = options
-    .filter((option) => !option.checked && option.label.toLowerCase().includes(term))
+    .filter((option) => !option.checked && matchesSearch(option.label, search))
     .sort((a, b) => a.label.localeCompare(b.label, "fr", { sensitivity: "base" }));
 
   return (

@@ -13,6 +13,7 @@ import {
   Text,
 } from "@fluentui/react-components";
 import { DeleteRegular } from "@fluentui/react-icons";
+import { matchesSearch } from "../matches-search";
 import { useFilterRowStyles } from "../filter-row-styles";
 
 export type DsQuerySelectFilterCondition = "anyOf" | "allOf" | "noneOf" | "empty" | "notEmpty";
@@ -66,9 +67,7 @@ export function SelectFilterRow({
     (field.conditions ?? SELECT_CONDITIONS.map((c) => c.value)).includes(condition.value),
   );
 
-  const filteredOptions = field.options.filter(
-    (opt) => !search || opt.label.toLowerCase().includes(search.toLowerCase()),
-  );
+  const filteredOptions = field.options.filter((opt) => matchesSearch(opt.label, search));
   const selectedLabels = filter.values.map((v) => ({
     value: v,
     label: field.options.find((o) => o.value === v)?.label ?? v,

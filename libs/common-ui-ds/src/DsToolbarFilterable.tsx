@@ -48,6 +48,7 @@ import {
 import { AddRegular, DeleteRegular, FilterRegular } from "@fluentui/react-icons";
 import { isFilterComplete, isSameFilters } from "./filter-draft";
 import { useFilterRowStyles } from "./filter-row-styles";
+import { matchesSearch } from "./matches-search";
 
 const useStyles = makeStyles({
   filterButton: {
@@ -301,9 +302,8 @@ function FilterMenu({
 
   const clearAll = () => setFilters({ ...filters, items: [] });
 
-  const term = search.trim().toLowerCase();
   const matching = filterable
-    .filter((field) => field.label.toLowerCase().includes(term))
+    .filter((field) => matchesSearch(field.label, search))
     .sort((a, b) => a.label.localeCompare(b.label, "fr", { sensitivity: "base" }));
 
   /** A filter on an unknown field has no line: the user could not complete it. */

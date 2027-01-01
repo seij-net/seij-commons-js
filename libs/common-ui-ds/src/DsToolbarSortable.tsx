@@ -19,6 +19,7 @@ import {
   DeleteRegular,
   DismissRegular,
 } from "@fluentui/react-icons";
+import { matchesSearch } from "./matches-search";
 
 const useStyles = makeStyles({
   sortButton: {
@@ -87,9 +88,8 @@ export function DsToolbarSortable({
 
   const usedIds = new Set(sorting.map((s) => s.id));
   const available = sortable.filter((f) => !usedIds.has(f.id));
-  const term = search.trim().toLowerCase();
   const matching = available
-    .filter((f) => f.label.toLowerCase().includes(term))
+    .filter((f) => matchesSearch(f.label, search))
     .sort((a, b) => a.label.localeCompare(b.label, "fr", { sensitivity: "base" }));
   const labelFor = (id: string) => sortable.find((f) => f.id === id)?.label ?? id;
 
