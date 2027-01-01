@@ -10,6 +10,11 @@ export function isFilterComplete(filter: DsQueryFilter): boolean {
       return filter.value.trim() !== "";
     case "select":
       return filter.values.length > 0;
+    case "integer":
+    case "integerOptional":
+      return (
+        Number.isSafeInteger(filter.value) && (filter.condition !== "between" || Number.isSafeInteger(filter.valueTo))
+      );
     default:
       return hasValue(filter.value) && (filter.condition !== "between" || hasValue(filter.valueTo));
   }

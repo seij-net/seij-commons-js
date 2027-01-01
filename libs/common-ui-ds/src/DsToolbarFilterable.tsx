@@ -11,6 +11,8 @@ import type { DsFilterableBooleanField, DsQueryBooleanFilter } from "./type-bool
 import { BooleanFilterRow, createDefaultBooleanFilter, isBooleanFilter } from "./type-boolean";
 import type { DsQueryDecimalFilter, DsQueryDecimalOptionalFilter } from "./type-decimal";
 import { createDefaultDecimalFilter, DecimalFilterRow, isDecimalFilter } from "./type-decimal";
+import type { DsQueryIntegerFilter, DsQueryIntegerOptionalFilter } from "./type-integer";
+import { createDefaultIntegerFilter, IntegerFilterRow, isIntegerFilter } from "./type-integer";
 import type { DsQueryInstantFilter, DsQueryInstantOptionalFilter } from "./type-instant";
 import { createDefaultInstantFilter, InstantFilterRow, isInstantFilter } from "./type-instant";
 import type { DsQueryLocalDateFilter, DsQueryLocalDateOptionalFilter } from "./type-localdate";
@@ -262,6 +264,8 @@ function FilterMenu({
       newFilter = createDefaultLocalDateFilter(base, field.optional ?? false);
     } else if (field.type === "decimal") {
       newFilter = createDefaultDecimalFilter(base, field.optional ?? false);
+    } else if (field.type === "integer") {
+      newFilter = createDefaultIntegerFilter(base, field.optional ?? false);
     } else if (field.type === "select") {
       newFilter = createDefaultSelectFilter({
         ...base,
@@ -288,7 +292,9 @@ function FilterMenu({
       | Partial<DsQueryLocalDateFilter>
       | Partial<DsQueryLocalDateOptionalFilter>
       | Partial<DsQueryDecimalFilter>
-      | Partial<DsQueryDecimalOptionalFilter>,
+      | Partial<DsQueryDecimalOptionalFilter>
+      | Partial<DsQueryIntegerFilter>
+      | Partial<DsQueryIntegerOptionalFilter>,
   ) => {
     setFilters({
       ...filters,
@@ -401,6 +407,18 @@ function FilterMenu({
         if (isDecimalFilter(filter)) {
           return (
             <DecimalFilterRow
+              key={filter.id}
+              filter={filter}
+              fieldLabel={field.label}
+              onUpdate={(patch) => updateFilter(filter.id, patch)}
+              onRemove={() => removeFilter(filter.id)}
+            />
+          );
+        }
+
+        if (isIntegerFilter(filter)) {
+          return (
+            <IntegerFilterRow
               key={filter.id}
               filter={filter}
               fieldLabel={field.label}

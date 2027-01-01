@@ -16,6 +16,7 @@ export type Task = {
   finished: boolean;
   createdAt: string; // YYYY-MM-DD
   effort: number | null;
+  commitCount: number | null;
   categoryId: string | null;
   categoryLabel: string | null;
 };
@@ -32,7 +33,7 @@ export const STATUS_OPTIONS: { value: TaskStatus; label: string }[] = [
   { value: "done", label: "Terminé" },
 ];
 
-export const SAMPLE_TASKS: Task[] = [
+const SAMPLE_TASKS: Omit<Task, "commitCount">[] = [
   {
     id: "1",
     title: "Créer le composant DsViewSummary",
@@ -625,8 +626,9 @@ class TaskRepository {
         if (condition === "between") return val >= (values[0] ?? "") && val <= (values[1] ?? "");
         return true;
       }
-      case "effort": {
-        const val = item.effort;
+      case "effort":
+      case "commitCount": {
+        const val = item[field];
         if (condition === "empty") return val == null;
         if (condition === "notEmpty") return val != null;
         if (val == null) return false;
@@ -684,7 +686,9 @@ function dsQueryToRepoQuery(query: DsQuery): RepoQuery {
 // Sources exposées aux stories
 // ---------------------------------------------------------------------------
 
-const taskRepository = new TaskRepository(SAMPLE_TASKS);
+const taskRepository = new TaskRepository(
+  SAMPLE_TASKS.map((task, index) => ({ ...task, commitCount: index % 7 === 2 ? null : (index * 5) % 32 })),
+);
 
 export function useFetchTasks(query: DsQuery): DsDataFetcherStatus<Task> {
   const { limit } = query.pagination;
@@ -783,6 +787,7 @@ export const filterableConfig = [
   { id: "finished", label: "Terminé", type: "boolean" as const },
   { id: "createdAt", label: "Date de création", type: "localdate" as const },
   { id: "effort", label: "Effort (j)", type: "decimal" as const, optional: true },
+  { id: "commitCount", label: "Nb commits", type: "integer" as const, optional: true },
   {
     id: "categoryId",
     label: "Catégorie",

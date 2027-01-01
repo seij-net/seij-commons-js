@@ -20,6 +20,7 @@ const columns: DsViewColumn<Task>[] = [
   { id: "finished", label: "Terminé", cell: ({ item }) => (item.finished ? "Oui" : "Non") },
   { id: "createdAt", label: "Date de création", cell: ({ item }) => item.createdAt },
   { id: "effort", label: "Effort (j)", cell: ({ item }) => item.effort },
+  { id: "commitCount", label: "Nb commits", cell: ({ item }) => item.commitCount },
 ];
 
 const meta = {

@@ -11,6 +11,7 @@ import { formatBooleanFilterChip, isBooleanFilter } from "./type-boolean";
 import { formatInstantFilterChip, isInstantFilter } from "./type-instant";
 import { formatLocalDateFilterChip, isLocalDateFilter } from "./type-localdate";
 import { formatDecimalFilterChip, isDecimalFilter } from "./type-decimal";
+import { formatIntegerFilterChip, isIntegerFilter } from "./type-integer";
 import { Button, makeStyles, tokens } from "@fluentui/react-components";
 import { DismissRegular } from "@fluentui/react-icons";
 
@@ -64,6 +65,8 @@ function formatFilterChip(filter: DsQueryFilter, filterable: DsFilterableField[]
   if (isLocalDateFilter(filter)) return formatLocalDateFilterChip(filter, fieldLabel);
 
   if (isDecimalFilter(filter)) return formatDecimalFilterChip(filter, fieldLabel);
+
+  if (isIntegerFilter(filter)) return formatIntegerFilterChip(filter, fieldLabel);
 
   if (isSelectFilter(filter) && field?.type === "select")
     return formatSelectFilterChip(filter, fieldLabel, field.options);

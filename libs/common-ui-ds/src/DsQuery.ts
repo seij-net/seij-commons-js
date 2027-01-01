@@ -22,6 +22,13 @@ export type {
   DsQueryDecimalOptionalFilter,
   DsFilterableDecimalField,
 } from "./type-decimal";
+export type {
+  DsQueryIntegerFilterCondition,
+  DsQueryIntegerOptionalFilterCondition,
+  DsQueryIntegerFilter,
+  DsQueryIntegerOptionalFilter,
+  DsFilterableIntegerField,
+} from "./type-integer";
 
 import type { DsFilterableTextField, DsQueryTextFilter } from "./type-text";
 import type { DsFilterableSelectField, DsQuerySelectFilter, DsQuerySelectFilterCondition } from "./type-select";
@@ -33,6 +40,7 @@ import type {
   DsQueryLocalDateOptionalFilter,
 } from "./type-localdate";
 import type { DsFilterableDecimalField, DsQueryDecimalFilter, DsQueryDecimalOptionalFilter } from "./type-decimal";
+import type { DsFilterableIntegerField, DsQueryIntegerFilter, DsQueryIntegerOptionalFilter } from "./type-integer";
 
 /**
  * A query to a datasource
@@ -68,7 +76,9 @@ export type DsQueryFilter =
   | DsQueryLocalDateFilter
   | DsQueryLocalDateOptionalFilter
   | DsQueryDecimalFilter
-  | DsQueryDecimalOptionalFilter;
+  | DsQueryDecimalOptionalFilter
+  | DsQueryIntegerFilter
+  | DsQueryIntegerOptionalFilter;
 
 export type DsQueryFilters = {
   operator: DsQueryFilterOperator;
@@ -129,4 +139,5 @@ export type DsFilterableField =
   | DsFilterableBooleanField
   | DsFilterableInstantField
   | DsFilterableLocalDateField
-  | DsFilterableDecimalField;
+  | DsFilterableDecimalField
+  | DsFilterableIntegerField;
