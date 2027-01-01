@@ -11,7 +11,7 @@ import {
   Text,
   tokens,
 } from "@fluentui/react-components";
-import { ArrowDownRegular, ArrowUpRegular } from "@fluentui/react-icons";
+import { ArrowDownRegular, ArrowUpRegular, ColumnTripleRegular } from "@fluentui/react-icons";
 
 const useStyles = makeStyles({
   content: {
@@ -94,7 +94,7 @@ export function DsColumnPicker({
       }}
     >
       <PopoverTrigger disableButtonEnhancement>
-        <Button appearance="subtle">Colonnes ({displayed.length})</Button>
+        <Button appearance="subtle" icon={<ColumnTripleRegular />} title="Colonnes" />
       </PopoverTrigger>
       <PopoverSurface>
         <div className={styles.content}>
