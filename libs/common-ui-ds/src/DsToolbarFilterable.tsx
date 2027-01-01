@@ -24,7 +24,7 @@ import {
   SELECT_CONDITIONS,
   SelectFilterRow,
 } from "./type-select";
-import { useState } from "react";
+import { useState, type KeyboardEvent } from "react";
 import {
   Button,
   Combobox,
@@ -46,6 +46,7 @@ import {
   tokens,
 } from "@fluentui/react-components";
 import { AddRegular, DeleteRegular, FilterRegular } from "@fluentui/react-icons";
+import { isFilterComplete, isSameFilters } from "./filter-draft";
 import { useFilterRowStyles } from "./filter-row-styles";
 
 const useStyles = makeStyles({
@@ -53,11 +54,13 @@ const useStyles = makeStyles({
     position: "relative",
   },
   popoverSurface: {
+    minWidth: "420px",
+    padding: tokens.spacingVerticalM,
+  },
+  menu: {
     display: "flex",
     flexDirection: "column",
     gap: tokens.spacingVerticalS,
-    minWidth: "420px",
-    padding: tokens.spacingVerticalM,
   },
   operatorRow: {
     display: "flex",
@@ -75,6 +78,13 @@ const useStyles = makeStyles({
   },
   buttonLeft: {
     justifyContent: "flex-start",
+  },
+  actions: {
+    display: "flex",
+    justifyContent: "flex-end",
+    gap: tokens.spacingHorizontalS,
+    borderTop: `1px solid ${tokens.colorNeutralStroke2}`,
+    paddingTop: tokens.spacingVerticalS,
   },
 });
 
@@ -184,6 +194,50 @@ export function DsToolbarFilterable({
   onChange: (filters: DsQueryFilters) => void;
 }) {
   const styles = useStyles();
+  const [open, setOpen] = useState(false);
+  /** Changes at each opening, so that the menu always starts from the applied filters. */
+  const [openingCount, setOpeningCount] = useState(0);
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    setOpen(nextOpen);
+    if (nextOpen) setOpeningCount((count) => count + 1);
+  };
+
+  return (
+    <Popover positioning="below-start" open={open} onOpenChange={(_, data) => handleOpenChange(data.open)}>
+      <PopoverTrigger>
+        <Button appearance="subtle" icon={<FilterRegular />} className={styles.filterButton} title="Filtrer" />
+      </PopoverTrigger>
+      <PopoverSurface className={styles.popoverSurface}>
+        <FilterMenu
+          key={openingCount}
+          filterable={filterable}
+          appliedFilters={filters}
+          onApply={(value) => {
+            onChange(value);
+            setOpen(false);
+          }}
+          onCancel={() => setOpen(false)}
+        />
+      </PopoverSurface>
+    </Popover>
+  );
+}
+
+/** Edits a copy of the applied filters. Nothing leaves this menu before `onApply`. */
+function FilterMenu({
+  filterable,
+  appliedFilters,
+  onApply,
+  onCancel,
+}: {
+  filterable: DsFilterableField[];
+  appliedFilters: DsQueryFilters;
+  onApply: (filters: DsQueryFilters) => void;
+  onCancel: () => void;
+}) {
+  const styles = useStyles();
+  const [filters, setFilters] = useState(appliedFilters);
   const [adding, setAdding] = useState(false);
   const [search, setSearch] = useState("");
 
@@ -218,7 +272,7 @@ export function DsToolbarFilterable({
         conditions: field.conditions,
       });
     }
-    onChange({ ...filters, items: [...filters.items, newFilter] });
+    setFilters({ ...filters, items: [...filters.items, newFilter] });
     closeAdding();
   };
 
@@ -235,196 +289,209 @@ export function DsToolbarFilterable({
       | Partial<DsQueryDecimalFilter>
       | Partial<DsQueryDecimalOptionalFilter>,
   ) => {
-    onChange({
+    setFilters({
       ...filters,
       items: filters.items.map((f) => (f.id === id ? ({ ...f, ...patch } as DsQueryFilter) : f)),
     });
   };
 
   const removeFilter = (id: string) => {
-    onChange({ ...filters, items: filters.items.filter((f) => f.id !== id) });
+    setFilters({ ...filters, items: filters.items.filter((f) => f.id !== id) });
   };
 
-  const clearAll = () => onChange({ ...filters, items: [] });
+  const clearAll = () => setFilters({ ...filters, items: [] });
 
   const term = search.trim().toLowerCase();
   const matching = filterable
     .filter((field) => field.label.toLowerCase().includes(term))
     .sort((a, b) => a.label.localeCompare(b.label, "fr", { sensitivity: "base" }));
 
+  /** A filter on an unknown field has no line: the user could not complete it. */
+  const isComplete = filters.items.every(
+    (filter) => isFilterComplete(filter) || !filterable.some((field) => field.id === filter.field),
+  );
+  const canApply = isComplete && !isSameFilters(filters, appliedFilters);
+
+  /** Enter applies from the value inputs. In a combobox, it already picks an option. */
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+    if (!(event.target instanceof HTMLInputElement) || event.target.getAttribute("role") === "combobox") return;
+    // Closing the menu focuses the "Filtrer" button, and the same key press would open it again.
+    event.preventDefault();
+    if (canApply) onApply(filters);
+  };
+
   return (
-    <Popover
-      positioning="below-start"
-      onOpenChange={(_, data) => {
-        if (!data.open) closeAdding();
-      }}
-    >
-      <PopoverTrigger>
-        <Button appearance="subtle" icon={<FilterRegular />} className={styles.filterButton} title="Filtrer" />
-      </PopoverTrigger>
-      <PopoverSurface className={styles.popoverSurface}>
-        {filters.items.length >= 2 && (
-          <div className={styles.operatorRow}>
-            <Text>Combiner avec</Text>
-            <Select
-              size="small"
-              value={filters.operator}
-              onChange={(_, data) =>
-                onChange({
-                  ...filters,
-                  operator: data.value as DsQueryFilterOperator,
-                })
-              }
-            >
-              <option value="and">ET</option>
-              <option value="or">OU</option>
-            </Select>
-          </div>
-        )}
-        {filters.items.length === 0 && (
-          <Text italic size={200}>
-            Aucun filtre actif
-          </Text>
-        )}
-        {filters.items.map((filter) => {
-          const field = filterable.find((f) => f.id === filter.field);
-          if (!field) return null;
-
-          if (isTextFilter(filter)) {
-            return (
-              <TextFilterRow
-                key={filter.id}
-                filter={filter}
-                fieldLabel={field.label}
-                onUpdate={(patch) => updateFilter(filter.id, patch)}
-                onRemove={() => removeFilter(filter.id)}
-              />
-            );
-          }
-
-          if (isBooleanFilter(filter) && field.type === "boolean") {
-            return (
-              <BooleanFilterRow
-                key={filter.id}
-                filter={filter}
-                field={field as DsFilterableBooleanField}
-                onUpdate={(patch) => updateFilter(filter.id, patch)}
-                onRemove={() => removeFilter(filter.id)}
-              />
-            );
-          }
-
-          if (isInstantFilter(filter)) {
-            return (
-              <InstantFilterRow
-                key={filter.id}
-                filter={filter}
-                fieldLabel={field.label}
-                onUpdate={(patch) => updateFilter(filter.id, patch)}
-                onRemove={() => removeFilter(filter.id)}
-              />
-            );
-          }
-
-          if (isLocalDateFilter(filter)) {
-            return (
-              <LocalDateFilterRow
-                key={filter.id}
-                filter={filter}
-                fieldLabel={field.label}
-                onUpdate={(patch) => updateFilter(filter.id, patch)}
-                onRemove={() => removeFilter(filter.id)}
-              />
-            );
-          }
-
-          if (isDecimalFilter(filter)) {
-            return (
-              <DecimalFilterRow
-                key={filter.id}
-                filter={filter}
-                fieldLabel={field.label}
-                onUpdate={(patch) => updateFilter(filter.id, patch)}
-                onRemove={() => removeFilter(filter.id)}
-              />
-            );
-          }
-
-          if (isSelectFilter(filter) && field.type === "select") {
-            return (
-              <SelectFilterRow
-                key={filter.id}
-                filter={filter}
-                field={field}
-                onUpdate={(patch) => updateFilter(filter.id, patch)}
-                onRemove={() => removeFilter(filter.id)}
-              />
-            );
-          }
-
-          if (isSelectFilter(filter) && field.type === "ref") {
-            return (
-              <RefFilterRow
-                key={filter.id}
-                filter={filter}
-                field={field}
-                onUpdate={(patch) => updateFilter(filter.id, patch)}
-                onRemove={() => removeFilter(filter.id)}
-              />
-            );
-          }
-
-          return null;
-        })}
-        <div className={styles.addSection}>
-          {adding ? (
-            <Combobox
-              size="small"
-              freeform
-              autoFocus
-              placeholder="Rechercher un champ…"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              onOptionSelect={(_, data) => {
-                if (data.optionValue) addFilter(data.optionValue);
-              }}
-            >
-              {matching.length === 0 ? (
-                <Option value="" disabled text="Aucun résultat">
-                  Aucun résultat
-                </Option>
-              ) : (
-                matching.map((field) => (
-                  <Option key={field.id} value={field.id} text={field.label}>
-                    {field.label}
-                  </Option>
-                ))
-              )}
-            </Combobox>
-          ) : (
-            <Button
-              appearance="subtle"
-              size="small"
-              icon={<AddRegular />}
-              className={styles.buttonLeft}
-              onClick={() => setAdding(true)}
-            >
-              Ajouter un filtre
-            </Button>
-          )}
+    <div role="group" aria-label="Filtres" className={styles.menu} onKeyDown={handleKeyDown}>
+      {filters.items.length >= 2 && (
+        <div className={styles.operatorRow}>
+          <Text>Combiner avec</Text>
+          <Select
+            size="small"
+            value={filters.operator}
+            onChange={(_, data) =>
+              setFilters({
+                ...filters,
+                operator: data.value as DsQueryFilterOperator,
+              })
+            }
+          >
+            <option value="and">ET</option>
+            <option value="or">OU</option>
+          </Select>
         </div>
-        {filters.items.length > 0 && (
+      )}
+      {filters.items.length === 0 && (
+        <Text italic size={200}>
+          Aucun filtre
+        </Text>
+      )}
+      {filters.items.map((filter) => {
+        const field = filterable.find((f) => f.id === filter.field);
+        if (!field) return null;
+
+        if (isTextFilter(filter)) {
+          return (
+            <TextFilterRow
+              key={filter.id}
+              filter={filter}
+              fieldLabel={field.label}
+              onUpdate={(patch) => updateFilter(filter.id, patch)}
+              onRemove={() => removeFilter(filter.id)}
+            />
+          );
+        }
+
+        if (isBooleanFilter(filter) && field.type === "boolean") {
+          return (
+            <BooleanFilterRow
+              key={filter.id}
+              filter={filter}
+              field={field as DsFilterableBooleanField}
+              onUpdate={(patch) => updateFilter(filter.id, patch)}
+              onRemove={() => removeFilter(filter.id)}
+            />
+          );
+        }
+
+        if (isInstantFilter(filter)) {
+          return (
+            <InstantFilterRow
+              key={filter.id}
+              filter={filter}
+              fieldLabel={field.label}
+              onUpdate={(patch) => updateFilter(filter.id, patch)}
+              onRemove={() => removeFilter(filter.id)}
+            />
+          );
+        }
+
+        if (isLocalDateFilter(filter)) {
+          return (
+            <LocalDateFilterRow
+              key={filter.id}
+              filter={filter}
+              fieldLabel={field.label}
+              onUpdate={(patch) => updateFilter(filter.id, patch)}
+              onRemove={() => removeFilter(filter.id)}
+            />
+          );
+        }
+
+        if (isDecimalFilter(filter)) {
+          return (
+            <DecimalFilterRow
+              key={filter.id}
+              filter={filter}
+              fieldLabel={field.label}
+              onUpdate={(patch) => updateFilter(filter.id, patch)}
+              onRemove={() => removeFilter(filter.id)}
+            />
+          );
+        }
+
+        if (isSelectFilter(filter) && field.type === "select") {
+          return (
+            <SelectFilterRow
+              key={filter.id}
+              filter={filter}
+              field={field}
+              onUpdate={(patch) => updateFilter(filter.id, patch)}
+              onRemove={() => removeFilter(filter.id)}
+            />
+          );
+        }
+
+        if (isSelectFilter(filter) && field.type === "ref") {
+          return (
+            <RefFilterRow
+              key={filter.id}
+              filter={filter}
+              field={field}
+              onUpdate={(patch) => updateFilter(filter.id, patch)}
+              onRemove={() => removeFilter(filter.id)}
+            />
+          );
+        }
+
+        return null;
+      })}
+      <div className={styles.addSection}>
+        {adding ? (
+          <Combobox
+            size="small"
+            freeform
+            autoFocus
+            placeholder="Rechercher un champ…"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            onOptionSelect={(_, data) => {
+              if (data.optionValue) addFilter(data.optionValue);
+            }}
+          >
+            {matching.length === 0 ? (
+              <Option value="" disabled text="Aucun résultat">
+                Aucun résultat
+              </Option>
+            ) : (
+              matching.map((field) => (
+                <Option key={field.id} value={field.id} text={field.label}>
+                  {field.label}
+                </Option>
+              ))
+            )}
+          </Combobox>
+        ) : (
           <Button
             appearance="subtle"
             size="small"
-            icon={<DeleteRegular />}
+            icon={<AddRegular />}
             className={styles.buttonLeft}
-            onClick={clearAll}
+            onClick={() => setAdding(true)}
           >
-            Supprimer les filtres
+            Ajouter un filtre
           </Button>
         )}
-      </PopoverSurface>
-    </Popover>
+      </div>
+      {filters.items.length > 0 && (
+        <Button
+          appearance="subtle"
+          size="small"
+          icon={<DeleteRegular />}
+          className={styles.buttonLeft}
+          onClick={clearAll}
+        >
+          Supprimer les filtres
+        </Button>
+      )}
+      <div className={styles.actions}>
+        <Button size="small" onClick={onCancel}>
+          Annuler
+        </Button>
+        <Button size="small" appearance="primary" disabled={!canApply} onClick={() => onApply(filters)}>
+          Appliquer le filtre
+        </Button>
+      </div>
+    </div>
   );
 }
