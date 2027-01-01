@@ -43,6 +43,7 @@ export function DsViewSummary<T extends { id: string }, TRefs = unknown>({
   queryStorage,
   queryDefaults,
   predefinedFilters,
+  toolbarSlots,
 }: DsViewSummaryProps<T, TRefs>) {
   const styles = useStyles();
   const controller = useDsViewController({
@@ -54,6 +55,7 @@ export function DsViewSummary<T extends { id: string }, TRefs = unknown>({
     queryStorage,
     queryDefaults,
     predefinedFilters,
+    toolbarSlots,
   });
 
   const columns = useMemo(

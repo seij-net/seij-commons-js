@@ -38,6 +38,7 @@ export function useDsViewController<T extends DsItem, TRefs = unknown>({
   queryStorage,
   queryDefaults,
   predefinedFilters,
+  toolbarSlots,
   completeSnapshot,
   onApplySnapshot,
 }: Pick<
@@ -50,6 +51,7 @@ export function useDsViewController<T extends DsItem, TRefs = unknown>({
   | "queryStorage"
   | "queryDefaults"
   | "predefinedFilters"
+  | "toolbarSlots"
 > & {
   completeSnapshot?: (snapshot: DsQuerySnapshot) => DsQuerySnapshot;
   onApplySnapshot?: (snapshot: DsQuerySnapshot) => void;
@@ -158,7 +160,8 @@ export function useDsViewController<T extends DsItem, TRefs = unknown>({
     renderToolbar: (viewControls?: ReactNode) => (
       <div>
         <DsToolbar
-          key={snapshotKey}
+          snapshotKey={snapshotKey}
+          slots={toolbarSlots}
           defaultQuery={query}
           onChange={handleQueryChange}
           sortable={sortable}

@@ -1,4 +1,5 @@
 import { Meta, StoryObj } from "@storybook/react-vite";
+import { Badge, Button, Switch, Text } from "@fluentui/react-components";
 import { SeijUIProvider } from "@seij/common-ui";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { DsViewTable } from "./DsViewTable";
@@ -91,6 +92,35 @@ export const WithFilters: Story = {
           },
         },
       ]}
+      columns={columns}
+    />
+  ),
+};
+
+/** Widgets of the application in each slot. Some of them read or change the query. */
+export const WithToolbarSlots: Story = {
+  render: () => (
+    <DsViewTable
+      source={useFetchTasks}
+      emptyMessage="Aucune tâche."
+      sortable={sortableConfig}
+      filterable={filterableConfig}
+      queryStorage={createLocalStorageQueryStorage("story-table-with-toolbar-slots")}
+      toolbarSlots={{
+        start: <Text weight="semibold">Tâches</Text>,
+        afterViews: ({ query }) => <Badge appearance="tint">{query.filters.items.length} filtre(s)</Badge>,
+        beforeSearch: ({ query, onQueryChange }) => (
+          <Switch
+            label="Récentes d'abord"
+            checked={query.sorting.some((sort) => sort.id === "createdAt" && sort.desc)}
+            onChange={(_, data) =>
+              onQueryChange({ ...query, sorting: data.checked ? [{ id: "createdAt", desc: true }] : [] })
+            }
+          />
+        ),
+        afterSearch: <Button appearance="subtle">Aide</Button>,
+        end: ({ query }) => <Button onClick={() => alert(JSON.stringify(query, null, 2))}>Exporter</Button>,
+      }}
       columns={columns}
     />
   ),

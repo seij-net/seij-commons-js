@@ -14,10 +14,6 @@ import {
 import { ArrowResetRegular, BookmarkFilled, BookmarkRegular, DeleteRegular, SaveRegular } from "@fluentui/react-icons";
 
 const useStyles = makeStyles({
-  /** Pushes the rest of the toolbar to the right. */
-  button: {
-    marginRight: "auto",
-  },
   surface: {
     display: "flex",
     flexDirection: "column",
@@ -109,12 +105,7 @@ export function DsToolbarSavedFilters({
       }}
     >
       <PopoverTrigger>
-        <MenuButton
-          appearance="subtle"
-          icon={activeFilterName ? <BookmarkFilled /> : <BookmarkRegular />}
-          className={styles.button}
-          title="Vues"
-        >
+        <MenuButton appearance="subtle" icon={activeFilterName ? <BookmarkFilled /> : <BookmarkRegular />} title="Vues">
           {activeFilterName ?? "Vues"}
         </MenuButton>
       </PopoverTrigger>
