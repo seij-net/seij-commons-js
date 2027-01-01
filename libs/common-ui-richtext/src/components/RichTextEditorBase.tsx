@@ -43,6 +43,14 @@ const useStyles = makeStyles({
     minHeight: "320px",
     outlineStyle: "none",
   },
+  // Lexical renders the placeholder after the editable area: lay it over the first line.
+  placeholder: {
+    color: tokens.colorNeutralForeground4,
+    left: tokens.spacingHorizontalS,
+    pointerEvents: "none",
+    position: "absolute",
+    top: tokens.spacingVerticalS,
+  },
 });
 
 /**
@@ -128,7 +136,7 @@ function RichTextEditorBaseComponent<EXTERNAL_VALUE>(
           <ContentEditable
             aria-placeholder={contentEditablePlaceholder}
             className={mergeClasses(styles.contentEditable, props.classNames?.contentEditable, "notranslate")}
-            placeholder={<div>{contentEditablePlaceholder}</div>}
+            placeholder={<div className={styles.placeholder}>{contentEditablePlaceholder}</div>}
             spellCheck
             translate={"no"}
           />
